@@ -1,0 +1,223 @@
+﻿@model IEnumerable<gymmanagement.BLL.ViowModel.TrainerViewModels.TrainerViewModel>
+
+@{
+    ViewData["Title"] = "Trainers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .trainer-header {
+        margin-top: 45px;
+        margin-bottom: 40px;
+    }
+
+    .trainer-card {
+        width: 320px;
+        padding: 18px;
+        border-radius: 12px;
+        background: white;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+    }
+
+    .trainer-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background-color: #10069f;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .trainer-specialty {
+        background-color: #10069f;
+        color: white;
+        border-radius: 20px;
+        padding: 3px 10px;
+        font-size: 11px;
+        display: inline-block;
+    }
+
+    .trainer-info {
+        font-size: 13px;
+        color: #666;
+        margin-top: 15px;
+    }
+
+        .trainer-info i {
+            margin-right: 7px;
+        }
+
+    .trainer-actions {
+        display: flex;
+        gap: 7px;
+        margin-top: 18px;
+    }
+
+        .trainer-actions .btn {
+            flex: 1;
+            border-radius: 20px;
+            font-size: 12px;
+            padding: 6px 8px;
+        }
+
+    .btn-details {
+        color: #2876a8;
+        border: 1px solid #2876a8;
+    }
+
+    .btn-edit {
+        color: #c5a62d;
+        border: 1px solid #e2cd70;
+    }
+
+    .btn-delete {
+        color: #b64d5c;
+        border: 1px solid #d69aa2;
+    }
+
+    .btn-details:hover {
+        background: #2876a8;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: #c5a62d;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #b64d5c;
+        color: white;
+    }
+</style>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div id="Alert" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+else if (TempData["ErrorMessage"] != null)
+{
+    <div id="Alert" class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="container">
+
+    <header class="d-flex justify-content-between align-items-center trainer-header">
+        <div>
+            <h2 class="text-primary-color mb-0">Our Trainers</h2>
+            <p class="text-muted mb-0">Professional fitness instructors</p>
+        </div>
+
+        <a asp-controller="Trainer"
+           asp-action="Create"
+           class="btn btn-fill fw-medium rounded-pill px-4 py-3">
+            <i class="bi bi-plus-lg me-2"></i>Add Trainer
+        </a>
+    </header>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row">
+
+            @foreach (var trainer in Model)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+
+                    <div class="trainer-card">
+
+                        <div class="d-flex align-items-center gap-3">
+
+                            <div class="trainer-avatar">
+                                <i class="bi bi-person-badge"></i>
+                            </div>
+
+                            <div>
+                                <h6 class="fw-bold mb-1">
+                                    @trainer.Name
+                                </h6>
+
+                                <span class="trainer-specialty">
+                                    @trainer.Specialties
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="trainer-info">
+
+                            <div class="mb-1">
+                                <i class="bi bi-envelope"></i>
+                                @trainer.Email
+                            </div>
+
+                            <div>
+                                <i class="bi bi-telephone"></i>
+                                @trainer.Phone
+                            </div>
+
+                        </div>
+
+                        <div class="trainer-actions">
+
+                            <a asp-controller="Trainer"
+                               asp-action="Details"
+                               asp-route-Id="@trainer.Id"
+                               class="btn btn-details">
+                                <i class="bi bi-eye"></i> Details
+                            </a>
+
+                            <a asp-controller="Trainer"
+                               asp-action="Edit"
+                               asp-route-Id="@trainer.Id"
+                               class="btn btn-edit">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+
+                            <a asp-controller="Trainer"
+                               asp-action="Delete"
+                               asp-route-Id="@trainer.Id"
+                               class="btn btn-delete">
+                                <i class="bi bi-trash"></i> Delete
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-person-workspace display-1 text-muted"></i>
+            <h4 class="mt-3 text-muted">No Trainers Available</h4>
+            <p class="text-muted">Add your first trainer to get started</p>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            setTimeout(function () {
+                $('#Alert').fadeOut('slow');
+            }, 3000);
+        });
+    </script>
+}

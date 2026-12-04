@@ -1,0 +1,186 @@
+﻿@model CreateTrainerViewModel
+@{
+    ViewData["Title"] = "Create Trainer";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .create-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 30px 20px;
+        background: #fff;
+        border-radius: 16px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .page-sub {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-top: 4px;
+    }
+
+    .section-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #94a3b8;
+        text-transform: uppercase;
+        margin: 28px 0 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .section-label::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+    .my-label {
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        font-size: 14px !important;
+        display: block !important;
+        margin-bottom: 6px;
+    }
+
+    .form-control, .form-select {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 10px !important;
+        padding: 11px 14px !important;
+        font-size: 14px !important;
+        color: #000 !important;
+        background: #fff !important;
+    }
+
+        .form-control::placeholder {
+            color: #cbd5e1;
+        }
+
+        .form-select option {
+            color: #000 !important;
+            background: #fff !important;
+        }
+
+    .btn-create {
+        background: #0f172a;
+        color: #fff;
+        border: none;
+        padding: 11px 22px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+        .btn-create:hover {
+            background: #1e293b;
+            color: #fff;
+        }
+
+    .btn-cancel {
+        background: #fff;
+        color: #0f172a;
+        border: 1px solid #e2e8f0;
+        padding: 11px 22px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        display: inline-block;
+    }
+</style>
+
+<div class="create-page">
+    <h2 class="page-title">Add New Trainer</h2>
+    <p class="page-sub">Fill in trainer's information</p>
+
+    <form method="post" asp-action="Create">
+        <div class="section-label">Personal Info</div>
+        <div class="row g-3">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="col-md-6">
+                <label class="my-label">Name</label>
+                <input asp-for="Name" class="form-control" placeholder="Ahmed Shaker" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="my-label">Email</label>
+                <input asp-for="Email" class="form-control" placeholder="example@mail.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="my-label">Phone</label>
+                <input asp-for="Phone" class="form-control" placeholder="01xxxxxxxx" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="my-label">Date of Birth</label>
+                <input asp-for="DateOfBirth" type="date" class="form-control" />
+                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="my-label">Gender</label>
+                <select asp-for="Gender" class="form-select">
+                    <option value="">-- Select Gender --</option>
+                    @foreach (var g in Enum.GetValues(typeof(Gender)))
+                    {
+                        <option value="@g">@g</option>
+                    }
+                </select>
+                <span asp-validation-for="Gender" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="section-label">Address Info</div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="my-label">Building Number</label>
+                <input asp-for="BuildingNumber" class="form-control" placeholder="Building Number" />
+                <span asp-validation-for="BuildingNumber" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="my-label">Street</label>
+                <input asp-for="Street" class="form-control" placeholder="Street Name" />
+                <span asp-validation-for="Street" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="my-label">City</label>
+                <input asp-for="City" class="form-control" placeholder="City" />
+                <span asp-validation-for="City" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="section-label">Professional Info</div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="my-label">Specialty</label>
+                <select asp-for="Specialties" class="form-select">
+                    <option value="">-- Select Specialty --</option>
+                    @foreach (var s in Enum.GetValues(typeof(Specialties)))
+                    {
+                        <option value="@s">@s</option>
+                    }
+                </select>
+                <span asp-validation-for="Specialties" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-action="Index" class="btn-cancel">Cancel</a>
+            <button type="submit" class="btn-create">Create Trainer →</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
