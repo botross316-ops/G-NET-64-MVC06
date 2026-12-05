@@ -19,7 +19,10 @@ namespace gymmanagement.DAL.Repository.Class
         public UnitOfWork(Dbcontext_gym dbcontext_)
         {
             this.dbcontext_ = dbcontext_;
+            SessionRepository = new SessionRepository(dbcontext_);
         }
+
+        public ISessionRepository SessionRepository { get; }
 
         public IGenericRepository<TEntity> GenericRepository<TEntity>()
             where TEntity : Base_Entity, new()
@@ -37,6 +40,8 @@ namespace gymmanagement.DAL.Repository.Class
 
             return repository;
         }
+
+         
 
         public Task<int> SaveChangesAsync(CancellationToken ct = default)
         {

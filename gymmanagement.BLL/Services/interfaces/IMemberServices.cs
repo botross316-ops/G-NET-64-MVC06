@@ -12,10 +12,10 @@ namespace gymmanagement.BLL.Services.interfaces
 {
     public interface IMemberServices
     {
-        Task<IEnumerable<MemberViewModel>>GetAllMembersAsync (CancellationToken ct = default);
+        Task<IEnumerable<MemberViowModel>>GetAllMembersAsync (CancellationToken ct = default);
         Task<bool>CreateMemberAsync(CreateMemberViewModel member, CancellationToken ct = default);
 
-        Task<MemberViewModel?> GetMemberByIdAsync (int id, CancellationToken ct = default);
+        Task<MemberViowModel?> GetMemberByIdAsync (int id, CancellationToken ct = default);
 
         Task<HealthRecordViewModel?> GetMemberHealthRecordAsync(int id, CancellationToken ct = default);
 

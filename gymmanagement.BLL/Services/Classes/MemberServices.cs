@@ -1,4 +1,5 @@
-﻿using gymmanagement.BLL.Services.interfaces;
+﻿using AutoMapper;
+using gymmanagement.BLL.Services.interfaces;
 using gymmanagement.BLL.ViewModel.MemberViewModel;
 using gymmanagement.BLL.ViowModel.MemberViewModel;
 using gymmanagement.BLL.ViowModel.MemberViowModel;
@@ -16,10 +17,12 @@ namespace gymmanagement.BLL.Services.Classes
     public class MemberServices : IMemberServices
     {
         private readonly IUnitOfWork unitOfWork;
+        private readonly IMapper mapper;
 
-        public MemberServices( IUnitOfWork unitOfWork)
+        public MemberServices( IUnitOfWork unitOfWork, IMapper mapper)
         {
             this.unitOfWork = unitOfWork;
+            this.mapper = mapper;
         }
 
         public IGenericRepository<Member> MemberRepository { get; }
@@ -33,30 +36,8 @@ namespace gymmanagement.BLL.Services.Classes
 
             if (emailExist && PhonelExist) return false;
 
-            var MemberEntity = new Member()
-            {
-                Name = member.Name,
-                Email = member.Email,
-                Gender = member.Gender,
-                Phone = member.Phone,
-                DateOfBirth = member.DateOfBirth.Value,
-                Adress =new Adress()
-                {
-                    BuildingNumber=member.BuildingNumber,
-                    City=member.City,
-                    Street=member.Street,
-
-                },
-                healthRecord=new HealthRecord()
-                {
-
-                 Height=member.HealthRecordViewModel.Height .Value,
-                 Weight=member.HealthRecordViewModel.Weight .Value,
-                 BloodType = member.HealthRecordViewModel.BloodType,
-                 Note=member.HealthRecordViewModel.Note,
-
-                }
-            };
+            var MemberEntity = mapper.Map <CreateMemberViewModel,Member>(member);
+        
 
               unitOfWork.GenericRepository<Member>().Add(MemberEntity);
                var result= await unitOfWork.SaveChangesAsync(ct);
@@ -64,7 +45,7 @@ namespace gymmanagement.BLL.Services.Classes
         }
         
 
-        public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
+        public async Task<IEnumerable<MemberViowModel>> GetAllMembersAsync(CancellationToken ct = default)
         {
             var Member = await unitOfWork.GenericRepository<Member>().GetAllyAsync(ct:ct);
 
@@ -90,7 +71,7 @@ namespace gymmanagement.BLL.Services.Classes
             //}
             //return memberViowModel;
 
-            var MemberViewModel = Member.Select(item => new MemberViewModel()
+            var MemberViewModel = Member.Select(item => new MemberViowModel()
             {
 
                 Id = item.Id,
@@ -106,21 +87,15 @@ namespace gymmanagement.BLL.Services.Classes
 
         }
 
-        public async Task<MemberViewModel?> GetMemberByIdAsync(int id, CancellationToken ct = default)
+        public async Task<MemberViowModel?> GetMemberByIdAsync(int id, CancellationToken ct = default)
         {
             var Member= await unitOfWork.GenericRepository<Member>().GetByIdAsync(id,ct);
 
             if (Member is null) return null;
 
-            var Model = new MemberViewModel()
+            var Model = mapper.Map<MemberViowModel>(Member);
             {
-                Name = Member.Name,
-                Email = Member.Email,
-                Gender = Member.Gender.ToString(),
-                
-                Photo = Member.Photo,
-                Address = $"{Member.Adress?.BuildingNumber}{Member.Adress?.Street}{Member.Adress?.City }",
-
+              
             };
             //var Membership= await membershipRepository.GetAllyAsync();
             var ActiveMembership= await unitOfWork.GenericRepository<Membership>().FirstOrDefaultAsync(m=>m.MemberId==Member.Id&& m.EndDate>DateTime.Now);
@@ -146,14 +121,8 @@ namespace gymmanagement.BLL.Services.Classes
             if (record is null) return null;
             else
 
-                return new HealthRecordViewModel()
-                {
-                    Height = record.Height,
-                    Weight = record.Weight,
-                    BloodType = record.BloodType,
-                    Note = record.Note,
-
-                };
+                return mapper.Map<HealthRecordViewModel>(record);
+                
         }
 
         public async Task<MemberToUpdateViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
@@ -161,17 +130,8 @@ namespace gymmanagement.BLL.Services.Classes
             var member= await unitOfWork.GenericRepository<Member>().GetByIdAsync(id, ct);
             if (member is null) return null;
 
-            else return new MemberToUpdateViewModel()
-            {
-                Name = member.Name,
-                Email = member.Email,
-                Phone = member.Phone,
-                BuildingNumber = member.Adress?.BuildingNumber ?? 0,
-                City = member.Adress?.City ?? string.Empty,
-                Street = member.Adress?.Street ?? string.Empty,
-                Photo = member.Photo
-
-            };
+            else return mapper.Map<MemberToUpdateViewModel>(member);
+            
              
 
         }
@@ -199,12 +159,11 @@ namespace gymmanagement.BLL.Services.Classes
             var emailExist= await unitOfWork.GenericRepository<Member>().AnyAsync(x=>x.Email == model.Email && x.Id !=id);
             var PhoneExist = await unitOfWork.GenericRepository<Member>().AnyAsync(x => x.Phone == model.Phone && x.Id != id);
             if(emailExist || PhoneExist) return false;
-            member.Email = model.Email;
-            member.Name =model.Name;
-            member.Phone = model.Phone;
-            member.Adress .BuildingNumber = model.BuildingNumber;
-            member.Adress .City = model.City;
-            member.Adress .Street = model.Street;
+           
+
+            mapper.Map<Member>( model);
+
+
             member.UpdateAt= DateTime.Now;
 
               unitOfWork.GenericRepository<Member>().Update(member);

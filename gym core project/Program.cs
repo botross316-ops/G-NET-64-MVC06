@@ -1,4 +1,5 @@
 
+using gymmanagement.BLL;
 using gymmanagement.BLL.Services.Classes;
 using gymmanagement.BLL.Services.interfaces;
 using gymmanagement.DAL.Date.DbcontextS;
@@ -26,6 +27,10 @@ public partial class Program
         builder.Services.AddScoped<MemberServices>();
         builder.Services.AddScoped<ITrainerServices, TrainerServices>();
         builder.Services.AddScoped<IMemberServices, MemberServices>();
+        builder.Services.AddScoped<ISessionRepository,SessionRepository>();
+        builder.Services.AddScoped<ISessionServices, SessionServices>();
+
+        builder.Services.AddAutoMapper(x => x.AddProfile(new MappingProfile()));
         builder.Services.AddScoped<
      gymmanagement.DAL.Repository.Interface.IUnitOfWork,
      gymmanagement.DAL.Repository.Class.UnitOfWork>();
